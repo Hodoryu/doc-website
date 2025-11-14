@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  doched:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "0.0.0.0:3000:3000"  # 绑定到所有网络接口
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+    volumes:
+      - ./docs:/app/docs:ro  # 挂载 docs 目录，实现热更新
+    restart: unless-stopped
+    container_name: doched-website
+    networks:
+      - doched-network
+
+  # 可选：添加 nginx 反向代理
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "0.0.0.0:80:80"      # 绑定到所有网络接口
+      - "0.0.0.0:443:443"    # 绑定到所有网络接口
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro  # SSL 证书目录
+    depends_on:
+      - doched
+    restart: unless-stopped
+    container_name: doched-nginx
+    profiles: ["nginx"]  # 使用 --profile nginx 启用
+    networks:
+      - doched-network
+
+networks:
+  doched-network:
+    driver: bridge

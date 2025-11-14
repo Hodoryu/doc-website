@@ -1,0 +1,133 @@
+import fs from 'fs'
+import path from 'path'
+import matter from 'gray-matter'
+import { notFound } from 'next/navigation'
+
+const docsDirectory = path.join(process.cwd(), 'docs')
+
+export interface DocFrontMatter {
+  title?: string
+  description?: string
+  version?: string
+  lastModified?: string
+  category?: string
+  tags?: string[]
+}
+
+export interface Doc {
+  slug: string
+  title: string
+  content: string
+  frontMatter: DocFrontMatter
+  headings?: Array<{
+    id: string
+    text: string
+    level: number
+  }>
+}
+
+export function getAllDocSlugs(): string[] {
+  try {
+    if (!fs.existsSync(docsDirectory)) {
+      return []
+    }
+
+    const fileNames = fs.readdirSync(docsDirectory)
+    return fileNames
+      .filter(name => name.endsWith('.md') || name.endsWith('.mdx'))
+      .map(name => name.replace(/\.(md|mdx)$/, ''))
+  } catch (error) {
+    console.error('Error reading docs directory:', error)
+    return []
+  }
+}
+
+export function getDocBySlug(slug: string): Doc | null {
+  try {
+    const fullPath = path.join(docsDirectory, `${slug}.md`)
+
+    if (!fs.existsSync(fullPath)) {
+      const mdxPath = path.join(docsDirectory, `${slug}.mdx`)
+      if (!fs.existsSync(mdxPath)) {
+        return null
+      }
+    }
+
+    const fileContents = fs.readFileSync(fullPath, 'utf8')
+    const { data, content } = matter(fileContents)
+
+    // 提取标题
+    const title = data.title || extractTitleFromContent(content) || slug
+
+    // 提取标题
+    const headings = extractHeadings(content)
+
+    return {
+      slug,
+      title,
+      content,
+      frontMatter: data as DocFrontMatter,
+      headings
+    }
+  } catch (error) {
+    console.error(`Error reading doc ${slug}:`, error)
+    return null
+  }
+}
+
+export function getAllDocs(): Doc[] {
+  const slugs = getAllDocSlugs()
+  const docs = slugs
+    .map(slug => getDocBySlug(slug))
+    .filter((doc): doc is Doc => doc !== null)
+    .sort((a, b) => {
+      // 按标题排序
+      return a.title.localeCompare(b.title)
+    })
+
+  return docs
+}
+
+function extractTitleFromContent(content: string): string | null {
+  const match = content.match(/^#\s+(.+)$/m)
+  return match ? match[1].trim() : null
+}
+
+function extractHeadings(content: string): Array<{ id: string; text: string; level: number }> {
+  const headingRegex = /^(#{1,6})\s+(.+)$/gm
+  const headings: Array<{ id: string; text: string; level: number }> = []
+  let match
+
+  while ((match = headingRegex.exec(content)) !== null) {
+    const level = match[1].length
+    const text = match[2].trim()
+    const id = text.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-')
+
+    headings.push({
+      id,
+      text,
+      level
+    })
+  }
+
+  return headings
+}
+
+export function searchDocs(query: string): Doc[] {
+  if (!query.trim()) {
+    return getAllDocs()
+  }
+
+  const docs = getAllDocs()
+  const lowercaseQuery = query.toLowerCase()
+
+  return docs.filter(doc => {
+    return (
+      doc.title.toLowerCase().includes(lowercaseQuery) ||
+      doc.content.toLowerCase().includes(lowercaseQuery) ||
+      doc.frontMatter.tags?.some(tag =>
+        tag.toLowerCase().includes(lowercaseQuery)
+      )
+    )
+  })
+}

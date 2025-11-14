@@ -1,0 +1,288 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+@import "highlight.js/styles/github.css";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #374151;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #6b7280;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* 代码块样式增强 */
+.prose pre {
+  @apply bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700;
+}
+
+.prose code {
+  @apply text-sm;
+}
+
+/* 改进 KaTeX 数学公式样式 */
+.katex-display {
+  margin: 1.5em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+  font-size: 1.1em;
+}
+
+.katex {
+  font-size: 1.05em;
+}
+
+/* 数学公式在深色模式下的适配 */
+.dark .katex {
+  color: #e5e7eb;
+}
+
+.dark .katex .delimiter {
+  color: #9ca3af;
+}
+
+/* 内联数学公式 */
+.katex .mathit {
+  font-family: 'Computer Modern', 'Times New Roman', serif;
+}
+
+/* 数学公式容器响应式 */
+.katex-display > .katex {
+  white-space: nowrap;
+}
+
+/* 确保公式不会破坏布局 */
+.prose .katex-display {
+  margin: 2em 0;
+  scroll-margin-top: 2rem;
+}
+
+/* 代码高亮主题适配 */
+.dark .hljs {
+  background: #1e293b !important;
+  color: #e2e8f0 !important;
+}
+
+.dark .hljs-comment,
+.dark .hljs-quote {
+  color: #94a3b8 !important;
+}
+
+.dark .hljs-keyword,
+.dark .hljs-selector-tag,
+.dark .hljs-literal {
+  color: #38bdf8 !important;
+}
+
+.dark .hljs-string,
+.dark .hljs-doctag {
+  color: #4ade80 !important;
+}
+
+.dark .hljs-number,
+.dark .hljs-variable,
+.dark .hljs-template-variable,
+.dark .hljs-tag .hljs-attr {
+  color: #fbbf24 !important;
+}
+
+/* 响应式文本截断 */
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 响应式布局增强 */
+@media (min-width: 1280px) {
+  .prose {
+    max-width: none;
+    font-size: 1.125rem;
+    line-height: 1.8;
+  }
+
+  .prose h1 {
+    font-size: 2.5rem;
+    line-height: 1.2;
+  }
+
+  .prose h2 {
+    font-size: 2rem;
+    line-height: 1.3;
+  }
+
+  .prose h3 {
+    font-size: 1.75rem;
+    line-height: 1.4;
+  }
+
+  .prose pre {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    padding: 1.5rem;
+  }
+
+  .prose p {
+    margin-bottom: 1.5rem;
+  }
+}
+
+@media (min-width: 1536px) {
+  .prose {
+    font-size: 1.25rem;
+  }
+
+  .prose h1 {
+    font-size: 2.75rem;
+  }
+
+  .prose h2 {
+    font-size: 2.25rem;
+  }
+
+  .prose h3 {
+    font-size: 1.875rem;
+  }
+
+  .prose pre {
+    font-size: 1rem;
+    padding: 2rem;
+  }
+}
+
+/* 自适应容器 */
+.responsive-container {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .responsive-container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .responsive-container {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .responsive-container {
+    max-width: 1400px;
+    padding-left: 4rem;
+    padding-right: 4rem;
+  }
+}
+
+@media (min-width: 1536px) {
+  .responsive-container {
+    max-width: 1600px;
+  }
+}
+
+/* 动态内容宽度 */
+.dynamic-content {
+  width: 100%;
+  flex: 1;
+  min-width: 0;
+  transition: all 0.3s ease;
+}
+
+@media (min-width: 1280px) {
+  .dynamic-content {
+    max-width: calc(100% - 288px); /* 减去侧边栏宽度 */
+  }
+}
+
+@media (min-width: 1536px) {
+  .dynamic-content {
+    max-width: calc(100% - 288px); /* 保持侧边栏宽度一致 */
+  }
+}
+
+/* 表格响应式 */
+.responsive-table {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 1280px) {
+  .responsive-table table {
+    min-width: 100%;
+    font-size: 1rem;
+  }
+}
+
+/* 代码块响应式 */
+.responsive-code {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+@media (min-width: 1280px) {
+  .responsive-code {
+    font-size: 0.95rem;
+  }
+}
+
+@media (min-width: 1536px) {
+  .responsive-code {
+    font-size: 1rem;
+  }
+}
